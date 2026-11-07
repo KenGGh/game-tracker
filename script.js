@@ -1,11 +1,12 @@
 // ===== 特殊卡片规则 =====
 // 想让某个游戏名走特殊样式，只要在 SPECIAL_CARD_RULES 里加一条即可。
 // name：游戏名匹配（支持正则或字符串，字符串比较时会忽略所有空白与中英文标点）
-// emoji：评分栏显示的固定内容（可选）
+// emoji：评分栏显示的固定内容（可选，与评分无关）
 // emojis：评分栏用来替代爱心的 emoji 数组，数量与评分一致（可选）
 // ratingClass：评分栏附加的 CSS 类（可选，用于改爱心颜色等）
 const SPECIAL_CARD_RULES = [
-    { name: '昭和米国物语', emoji: '🐮🍺' },
+    // 🐮🍺 交替渲染，每个 emoji 算 1 分（10 分 = 5 组牛啤）
+    { name: '昭和米国物语', emojis: ['🐮', '🍺'] },
     { name: /^影之刃零?$/, ratingClass: 'card-rating-purple' },
     { name: '黑神话悟空', emojis: ['🐵'] }
 ];
@@ -1769,9 +1770,13 @@ class GameTracker {
             // 特殊游戏：用 emoji 替代爱心，数量与评分一致
             if (specialRule && specialRule.emojis && specialRule.emojis.length) {
                 const list = specialRule.emojis;
-                const icons = Array.from({ length: game.rating }, (_, i) => list[i % list.length]).join('');
+                const rating = Math.max(0, parseInt(game.rating, 10) || 0);
+                const units = Array.from({ length: rating }, (_, i) => list[i % list.length]);
+                const icons = units.join('');
                 const extraClass = specialRule.ratingClass ? ` ${specialRule.ratingClass}` : '';
-                return `<span class="card-rating card-rating-emoji${extraClass}">${icons}</span>`;
+                // 图标总字符数交给 CSS，按评分栏实际宽度自适应缩放，避免溢出换行
+                const glyphs = units.reduce((n, u) => n + [...u].length, 0);
+                return `<span class="card-rating card-rating-emoji${extraClass}" style="--glyphs:${glyphs}">${icons}</span>`;
             }
             const stars = '❤'.repeat(game.rating);
             // 特殊游戏：附加自定义样式类（如改爱心颜色）

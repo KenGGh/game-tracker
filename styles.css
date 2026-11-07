@@ -921,6 +921,8 @@ body {
     height: 24px;
     margin-top: -2px;
     margin-bottom: 2px;
+    /* 作为尺寸容器，emoji 数量多时按评分栏实际宽度自适应字号 */
+    container-type: inline-size;
 }
 
 .card-rating {
@@ -938,10 +940,23 @@ body {
 
 /* 特殊游戏：emoji 替代爱心 - emoji 视觉尺寸比文字爱心略大，稍微缩小避免被裁切 */
 .card-rating.card-rating-emoji {
-    font-size: 1.05rem;
+    font-size: 1.25rem;
+    /* 按评分栏实际宽度与图标数量自适应缩放，保证一行放得下不换行
+       （系数 1.30 = emoji advance 1.375em 减去负字距 0.08em） */
+    font-size: min(1.25rem, calc(100cqw / var(--glyphs, 1) / 1.30));
     line-height: 1.2;
-    letter-spacing: 0;
+    /* 负字距收紧整排图标，给更大字号腾出横向空间 */
+    letter-spacing: -0.08em;
     vertical-align: middle;
+    white-space: nowrap;
+    /* 彩色 emoji 没有可描边的字形轮廓，-webkit-text-stroke 对它基本不生效，
+       实际看到的黑边来自 text-shadow，这里用多层阴影堆出粗黑边；
+       上方与左右方向各加 0.25px、下方保持 1.5px，黑边呈上宽下窄 */
+    text-shadow:
+        1.7px 0 0 #000, -1.7px 0 0 #000, 0 1.45px 0 #000, 0 -1.45px 0 #000,
+        1.7px 1.45px 0 #000, -1.7px 1.45px 0 #000, 1.7px -1.45px 0 #000, -1.7px -1.45px 0 #000;
+    /* 描边宽度跟随字号缩放（非彩色 emoji 环境下仍可生效） */
+    -webkit-text-stroke-width: 0.15em;
 }
 
 /* 卡片中部 - 图片区域 */
