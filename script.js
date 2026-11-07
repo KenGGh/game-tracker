@@ -1,3 +1,34 @@
+// ===== 特殊卡片规则 =====
+// 想让某个游戏名走特殊样式，只要在 SPECIAL_CARD_RULES 里加一条即可。
+// name：游戏名匹配（支持正则或字符串，字符串比较时会忽略所有空白与中英文标点）
+// emoji：评分栏显示的固定内容（可选）
+// ratingClass：评分栏附加的 CSS 类（可选，用于改爱心颜色等）
+const SPECIAL_CARD_RULES = [
+    { name: '昭和米国物语', emoji: '🐮🍺' },
+    { name: /^影之刃零?$/, ratingClass: 'card-rating-purple' }
+];
+
+// 规范化游戏名：去掉所有空白字符与中英文标点，用于宽松匹配
+function normalizeGameName(name) {
+    return (name || '')
+        .replace(/\s+/g, '')
+        .replace(/[：:，,。.、！!？?；;·・\-—_~"'“”‘’()（）《》【】\[\]]/g, '');
+}
+
+// 查找某个游戏命中的特殊规则
+function matchSpecialCardRule(name) {
+    const target = normalizeGameName(name);
+    if (!target) return null;
+    for (const rule of SPECIAL_CARD_RULES) {
+        if (rule.name instanceof RegExp) {
+            if (rule.name.test(target)) return rule;
+        } else if (normalizeGameName(rule.name) === target) {
+            return rule;
+        }
+    }
+    return null;
+}
+
 class GameTracker {
     constructor() {
         this.games = [];
@@ -1726,14 +1757,17 @@ class GameTracker {
         const bgColor = platform ? platform.color : '#4a5568';
 
         // 生成星级评分显示（只显示实心，没评分不显示）
+        const specialRule = matchSpecialCardRule(game.name);
         const renderRating = () => {
-            // 特殊游戏：固定显示牛和啤酒 emoji（与评分无关）
-            if ((game.name || '').trim() === '昭和米国物语') {
-                return `<span class="card-rating">🐮🍺</span>`;
+            // 特殊游戏：固定显示指定 emoji（与评分无关）
+            if (specialRule && specialRule.emoji) {
+                return `<span class="card-rating">${specialRule.emoji}</span>`;
             }
             if (!game.rating) return '<span class="card-rating">&nbsp;</span>';
             const stars = '❤'.repeat(game.rating);
-            return `<span class="card-rating">${stars}</span>`;
+            // 特殊游戏：附加自定义样式类（如改爱心颜色）
+            const extraClass = specialRule && specialRule.ratingClass ? ` ${specialRule.ratingClass}` : '';
+            return `<span class="card-rating${extraClass}">${stars}</span>`;
         };
 
         // 获取封面图片 - 用于背景和主图

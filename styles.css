@@ -931,6 +931,11 @@ body {
     text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
 }
 
+/* 特殊游戏：爱心改为紫色 */
+.card-rating.card-rating-purple {
+    color: #c084fc;
+}
+
 /* 卡片中部 - 图片区域 */
 .card-middle {
     flex: 1;
