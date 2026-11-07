@@ -936,6 +936,14 @@ body {
     color: #c084fc;
 }
 
+/* 特殊游戏：emoji 替代爱心 - emoji 视觉尺寸比文字爱心略大，稍微缩小避免被裁切 */
+.card-rating.card-rating-emoji {
+    font-size: 1.05rem;
+    line-height: 1.2;
+    letter-spacing: 0;
+    vertical-align: middle;
+}
+
 /* 卡片中部 - 图片区域 */
 .card-middle {
     flex: 1;
