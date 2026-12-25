@@ -32,6 +32,80 @@ function matchSpecialCardRule(name) {
     return null;
 }
 
+// ===== 柱状图平台图标（水印） =====
+// 柱状图里每个色块按平台配色填充，这里给各平台配一份品牌图标路径，用作色块背景中的浅色水印。
+// viewBox：图标原始坐标系尺寸；path：SVG 路径数据（Font Awesome Brands / Simple Icons）。
+const PLATFORM_ICON_WATERMARKS = {
+    // Steam 标志（Font Awesome Brands）
+    steam: {
+        viewBox: [496, 512],
+        path: 'M496 256c0 137-111.2 248-248.4 248-113.8 0-209.6-76.3-239-180.4l95.2 39.3c6.4 32.1 34.9 56.4 68.9 56.4 39.2 0 71.9-32.4 70.2-73.5l84.5-60.2c52.1 1.3 95.8-40.9 95.8-93.5 0-51.6-42-93.5-93.7-93.5s-93.7 42-93.7 93.5v1.2L176.6 279c-15.5-.9-30.7 3.4-43.5 12.1L0 236.1C10.2 108.4 117.1 8 247.6 8 384.8 8 496 119 496 256zM155.7 384.3l-30.5-12.6a52.79 52.79 0 0 0 27.2 25.8c26.9 11.2 57.8-1.6 69-28.4 5.4-13 5.5-27.3.1-40.3-5.4-13-15.5-23.2-28.5-28.6-12.9-5.4-26.7-5.2-38.9-.6l31.5 13c19.8 8.2 29.2 30.9 20.9 50.7-8.3 19.9-31 29.2-50.8 21zm173.8-129.9c-34.4 0-62.4-28-62.4-62.3s28-62.3 62.4-62.3 62.4 28 62.4 62.3-27.9 62.3-62.4 62.3zm.1-15.6c25.9 0 46.9-21 46.9-46.8 0-25.9-21-46.8-46.9-46.8s-46.9 21-46.9 46.8c.1 25.8 21.1 46.8 46.9 46.8z'
+    },
+    // PlayStation 标志（Font Awesome Brands），PS4 / PS5 / PSN 共用
+    playstation: {
+        viewBox: [576, 512],
+        path: 'M570.9 372.3c-11.3 14.2-38.8 24.3-38.8 24.3L327 470.2v-54.3l150.9-53.8c17.1-6.1 19.8-14.8 5.8-19.4-13.9-4.6-39.1-3.3-56.2 2.9L327 381.1v-56.4c23.2-7.8 47.1-13.6 75.7-16.8 40.9-4.5 90.9.6 130.2 15.5 44.2 14 49.2 34.7 38 48.9zm-224.4-92.5v-139c0-16.3-3-31.3-18.3-35.6-11.7-3.8-19 7.1-19 23.4v347.9l-93.8-29.8V32c39.9 7.4 98 24.9 129.2 35.4C424.1 94.7 451 128.7 451 205.2c0 74.5-46 102.8-104.5 74.6zM43.2 410.2c-45.4-12.8-53-39.5-32.3-54.8 19.1-14.2 51.7-24.9 51.7-24.9l134.5-47.8v54.5l-96.8 34.6c-17.1 6.1-19.7 14.8-5.8 19.4 13.9 4.6 39.1 3.3 56.2-2.9l46.4-16.9v48.8c-51.6 9.3-101.4 7.3-153.9-10z'
+    },
+    // Xbox 标志（Font Awesome Brands）
+    xbox: {
+        viewBox: [512, 512],
+        path: 'M369.9 318.2c44.3 54.3 64.7 98.8 54.4 118.7-7.9 15.1-56.7 44.6-92.6 55.9-29.6 9.3-68.4 13.3-100.4 10.2-38.2-3.7-76.9-17.4-110.1-39C93.3 445.8 87 438.3 87 423.4c0-29.9 32.9-82.3 89.2-142.1 32-33.9 76.5-73.7 81.4-72.6 9.4 2.1 84.3 75.1 112.3 109.5zM188.6 143.8c-29.7-26.9-58.1-53.9-86.4-63.4-15.2-5.1-16.3-4.8-28.7 8.1-29.2 30.4-53.5 79.7-60.3 122.4-5.4 34.2-6.1 43.8-4.2 60.5 5.6 50.5 17.3 85.4 40.5 120.9 9.5 14.6 12.1 17.3 9.3 9.9-4.2-11-.3-37.5 9.5-64 14.3-39 53.9-112.9 120.3-194.4zm311.6 63.5C483.3 127.3 432.7 77 425.6 77c-7.3 0-24.2 6.5-36 13.9-23.3 14.5-41 31.4-64.3 52.8C367.7 197 427.5 283.1 448.2 346c6.8 20.7 9.7 41.1 7.4 52.3-1.7 8.5-1.7 8.5 1.4 4.6 6.1-7.7 19.9-31.3 25.4-43.5 7.4-16.2 15-40.2 18.6-58.7 4.3-22.5 3.9-70.8-.8-93.4zM141.3 43C189 40.5 251 77.5 255.6 78.4c.7.1 10.4-4.2 21.6-9.7 63.9-31.1 94-25.8 107.4-25.2-63.9-39.3-152.7-50-233.9-11.7-23.4 11.1-24 11.9-9.4 11.2z'
+    },
+    // Nintendo Switch 标志（Simple Icons）
+    switch: {
+        viewBox: [24, 24],
+        path: 'M14.176 24h3.674c3.376 0 6.15-2.774 6.15-6.15V6.15C24 2.775 21.226 0 17.85 0H14.1c-.074 0-.15.074-.15.15v23.7c-.001.076.075.15.226.15zm4.574-13.199c1.351 0 2.399 1.125 2.399 2.398 0 1.352-1.125 2.4-2.399 2.4-1.35 0-2.4-1.049-2.4-2.4-.075-1.349 1.05-2.398 2.4-2.398zM11.4 0H6.15C2.775 0 0 2.775 0 6.15v11.7C0 21.226 2.775 24 6.15 24h5.25c.074 0 .15-.074.15-.149V.15c.001-.076-.075-.15-.15-.15zM9.676 22.051H6.15c-2.326 0-4.201-1.875-4.201-4.201V6.15c0-2.326 1.875-4.201 4.201-4.201H9.6l.076 20.102zM3.75 7.199c0 1.275.975 2.25 2.25 2.25s2.25-.975 2.25-2.25c0-1.273-.975-2.25-2.25-2.25s-2.25.977-2.25 2.25z'
+    },
+    // Android 机器人图标（Font Awesome Brands）
+    android: {
+        viewBox: [576, 512],
+        path: 'M420.55,301.93a24,24,0,1,1,24-24,24,24,0,0,1-24,24m-265.1,0a24,24,0,1,1,24-24,24,24,0,0,1-24,24m273.7-144.48,47.94-83a10,10,0,1,0-17.27-10h0l-48.54,84.07a301.25,301.25,0,0,0-246.56,0L116.18,64.45a10,10,0,1,0-17.27,10h0l47.94,83C64.53,202.22,8.24,285.55,0,384H576c-8.24-98.45-64.54-181.78-146.85-226.55'
+    },
+    // 通用手柄图标（Font Awesome Solid），用于 H5、3DS 等自定义平台
+    generic: {
+        viewBox: [640, 512],
+        path: 'M448 64H192C85.96 64 0 149.1 0 256s85.96 192 192 192h256c106 0 192-85.96 192-192S554 64 448 64zM247.1 280h-32v32c0 13.2-10.78 24-23.98 24c-13.2 0-24.02-10.8-24.02-24v-32L136 279.1C122.8 279.1 111.1 269.2 111.1 256c0-13.2 10.85-24.01 24.05-24.01L167.1 232v-32c0-13.2 10.82-24 24.02-24c13.2 0 23.98 10.8 23.98 24v32h32c13.2 0 24.02 10.8 24.02 24C271.1 269.2 261.2 280 247.1 280zM431.1 344c-22.12 0-39.1-17.87-39.1-39.1s17.87-40 39.1-40s39.1 17.88 39.1 40S454.1 344 431.1 344zM495.1 248c-22.12 0-39.1-17.87-39.1-39.1s17.87-40 39.1-40c22.12 0 39.1 17.88 39.1 40S518.1 248 495.1 248z'
+    }
+};
+
+// Path2D 解析结果缓存，避免每次重绘都重新解析路径数据
+const PLATFORM_ICON_PATH_CACHE = new Map();
+
+// 取指定图标的 Path2D 对象，没有对应图标时返回 null
+function getPlatformIconPath(iconKey) {
+    const icon = PLATFORM_ICON_WATERMARKS[iconKey];
+    if (!icon) return null;
+    if (!PLATFORM_ICON_PATH_CACHE.has(iconKey)) {
+        PLATFORM_ICON_PATH_CACHE.set(iconKey, new Path2D(icon.path));
+    }
+    return PLATFORM_ICON_PATH_CACHE.get(iconKey);
+}
+
+// 根据平台名与平台 id 推断该用哪个图标，识别不出时退回通用手柄图标
+function resolvePlatformIconKey(platformName, platformId) {
+    const text = `${platformName || ''} ${platformId || ''}`.toLowerCase().replace(/\s+/g, '');
+    if (text.includes('steam')) return 'steam';
+    if (text.includes('playstation') || text.includes('psn') || /ps[345]/.test(text)) return 'playstation';
+    if (text.includes('xbox')) return 'xbox';
+    if (text.includes('switch') || text.includes('nintendo') || text.includes('任天堂')) return 'switch';
+    if (text.includes('android') || text.includes('安卓')) return 'android';
+    // H5、3DS 等其余平台统一使用通用手柄图标
+    return 'generic';
+}
+
+// 依据色块背景色亮度决定水印用白色还是深色，保证浅色平台同样看得清图标
+function resolveWatermarkInk(backgroundColor) {
+    const matched = /^#?([0-9a-f]{6})$/i.exec((backgroundColor || '').trim());
+    if (!matched) return { color: '#ffffff', alpha: 0.18 };
+    const value = parseInt(matched[1], 16);
+    const r = (value >> 16) & 255;
+    const g = (value >> 8) & 255;
+    const b = value & 255;
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    // 背景偏亮时用深色水印，避免白色图标糊在浅色底上
+    return luminance > 0.62 ? { color: '#0d0d0d', alpha: 0.1 } : { color: '#ffffff', alpha: 0.18 };
+}
+
 class GameTracker {
     constructor() {
         this.games = [];
@@ -1556,6 +1630,9 @@ class GameTracker {
                 stack: 'stack1',
                 // 记录实际颜色供插件使用
                 cellColor: color,
+                // 记录平台图标水印所需的图标类型与背景色
+                platformIconKey: resolvePlatformIconKey(game.platform, platformClass),
+                platformColor: color,
                 maxBarThickness: 200,
                 barThickness: 'flex',
                 barPercentage: 1,
@@ -1615,6 +1692,63 @@ class GameTracker {
                         ctx.lineWidth = 2;
                         ctx.strokeStyle = strokeColor;
                         ctx.stroke();
+                    });
+                });
+                ctx.restore();
+            }
+        };
+
+        // 平台图标水印：在每个色块背景里铺一层浅色平台 logo，游戏名文字压在其上
+        const platformWatermarkPlugin = {
+            id: 'platformWatermarkPlugin',
+            afterDatasetsDraw(chart) {
+                const { ctx } = chart;
+                ctx.save();
+                chart.data.datasets.forEach((ds, dsi) => {
+                    const iconKey = ds.platformIconKey;
+                    const icon = PLATFORM_ICON_WATERMARKS[iconKey];
+                    const path = getPlatformIconPath(iconKey);
+                    if (!icon || !path) return;
+                    const meta = chart.getDatasetMeta(dsi);
+                    const [iconW, iconH] = icon.viewBox;
+                    const ink = resolveWatermarkInk(ds.platformColor || ds.cellColor);
+                    meta.data.forEach((rect, idx) => {
+                        if (!ds.data[idx]) return;
+                        const left = rect.x - rect.width / 2;
+                        const right = rect.x + rect.width / 2;
+                        const top = Math.min(rect.y, rect.base);
+                        const bottom = Math.max(rect.y, rect.base);
+                        const cellW = right - left;
+                        const cellH = bottom - top;
+                        if (cellW < 12 || cellH < 12) return;
+                        const radius = Math.min(12, cellW / 2, cellH / 2);
+                        // 图标放大后顺时针旋转 15 度，并整体向右偏移一点
+                        const scale = (Math.min(cellW, cellH) * 2.25) / Math.max(iconW, iconH);
+                        const centerX = left + cellW / 2;
+                        const centerY = top + cellH / 2;
+                        const shiftX = cellW * 0.08;
+                        ctx.save();
+                        // 裁剪到圆角色块内，避免图标溢出到相邻色块
+                        ctx.beginPath();
+                        ctx.moveTo(left + radius, top);
+                        ctx.lineTo(right - radius, top);
+                        ctx.quadraticCurveTo(right, top, right, top + radius);
+                        ctx.lineTo(right, bottom - radius);
+                        ctx.quadraticCurveTo(right, bottom, right - radius, bottom);
+                        ctx.lineTo(left + radius, bottom);
+                        ctx.quadraticCurveTo(left, bottom, left, bottom - radius);
+                        ctx.lineTo(left, top + radius);
+                        ctx.quadraticCurveTo(left, top, left + radius, top);
+                        ctx.closePath();
+                        ctx.clip();
+                        ctx.globalAlpha = ink.alpha;
+                        ctx.fillStyle = ink.color;
+                        ctx.translate(centerX + shiftX, centerY);
+                        ctx.rotate(Math.PI / 12);
+                        ctx.scale(scale, scale);
+                        ctx.translate(-iconW / 2, -iconH / 2);
+                        ctx.fill(path);
+                        ctx.restore();
                     });
                 });
                 ctx.restore();
@@ -1747,7 +1881,7 @@ class GameTracker {
                     }
                 }
             },
-            plugins: [roundedCellPlugin, segmentLabelPlugin]
+            plugins: [roundedCellPlugin, platformWatermarkPlugin, segmentLabelPlugin]
         });
     }
 
